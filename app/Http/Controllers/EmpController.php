@@ -18,6 +18,9 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class EmpController extends Controller
 {
+    public function index(){
+        //
+    }
     public function addEmployee()
     {
         $roles = Role::get();
@@ -28,7 +31,7 @@ class EmpController extends Controller
     public function processEmployee(Request $request)
     {
         $filename = public_path('photos/a.png');
-        if ($request->file('photo')) {
+        if ($request->file('photo') || $request->file('photo_data')) {
             $file             = $request->file('photo');
             $filename         = str_random(12);
             $fileExt          = $file->getClientOriginalExtension();
@@ -41,6 +44,7 @@ class EmpController extends Controller
             $file->move($destinationPath, $filename);
 
         }
+       
 
         $user           = new User;
         $user->name     = $request->emp_name;
@@ -51,6 +55,7 @@ class EmpController extends Controller
         $emp                       = new Employee;
         $emp->photo                = $filename;
         $emp->name                 = $request->emp_name;
+        // $emp->email                = $request->emp_email;
         $emp->code                 = $request->emp_code;
         $emp->status               = $request->emp_status;
         $emp->gender               = $request->gender;
@@ -78,7 +83,7 @@ class EmpController extends Controller
         $emp->date_of_resignation  = date_format(date_create($request->date_of_resignation), 'Y-m-d');
         $emp->notice_period        = $request->notice_period;
         $emp->last_working_day     = date_format(date_create($request->last_working_day), 'Y-m-d');
-        $emp->full_final           = $request->full_final;
+        // $emp->full_final           = $request->full_final;
         $emp->user_id              = $user->id;
         $emp->save();
 
@@ -95,6 +100,7 @@ class EmpController extends Controller
     public function showEmployee()
     {
         $emps   = User::with('employee', 'role.role')->paginate(15);
+        // $emps = Employee::paginate(15); 
         $column = '';
         $string = '';
         return view('hrms.employee.show_emp', compact('emps', 'column', 'string'));
@@ -102,8 +108,9 @@ class EmpController extends Controller
 
     public function showEdit($id)
     {
-        //$emps = Employee::whereid($id)->with('userrole.role')->first();
+        // $emps = Employee::whereid($id)->with('userrole.role')->first();
         $emps = User::where('id', $id)->with('employee', 'role.role')->first();
+        // $emps = Employee::where('id', $id)->first();
 
         $roles = Role::get();
         return view('hrms.employee.add', compact('emps', 'roles'));
@@ -129,7 +136,8 @@ class EmpController extends Controller
         $photo             = $request->$filename;
         $emp_name          = $request->name;
         $emp_code          = $request->code;
-        $emp_status        = $request->status;
+        // $emp->email        = $request->emp_email;
+        $emp_status        = $request->emp_status;
         $gender            = $request->gender;
         $dob               = date_format(date_create($request->date_of_birth), 'Y-m-d');
         $doj               = date_format(date_create($request->date_of_joining), 'Y-m-d');
@@ -588,6 +596,15 @@ class EmpController extends Controller
     {
         $promotions = Promotion::with('employee')->paginate(10);
         return view('hrms.promotion.show_promotion', compact('promotions'));
+    }
+
+    public function showSingleEmpData($id){
+        
+         $employee = Employee::findOrFail($id);
+         return view('hrms.employee.show_single_emp', compact('employee'));
+        // print_r($emp_data);
+        // die;
+
     }
 
 }

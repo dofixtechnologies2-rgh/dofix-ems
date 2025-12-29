@@ -586,6 +586,7 @@ h
 <!-- -------------- Scripts -------------- -->
 
 <!-- -------------- jQuery -------------- -->
+ <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="{{ URL::asset('assets/js/jquery/jquery-1.11.3.min.js') }}"></script>
 {{--<script src="{{ URL::asset('assets/js/jquery/jquery-2.2.4.min.js') }}"></script>--}}
 <script src="{{ URL::asset('assets/js/jquery/jquery_ui/jquery-ui.min.js') }}"></script>
@@ -625,6 +626,69 @@ h
 
 <!-- Sweet alert -->
 <script src="{{ URL::asset('assets/js/sweetalert.min.js') }}"></script>
+
+
+<!---------------------Bar Chart.js---------------------------->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    let barChartInstance;
+
+    function loadChart(filter = 'month') {
+    $.get('{{ route("dashboard.chart-data") }}', { filter: filter }, function(data) {
+        const ctx = document.getElementById('barChart').getContext('2d');
+
+        if (barChartInstance) barChartInstance.destroy();
+
+        barChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Employees',
+                    data: data.values,
+                    backgroundColor: '#8bdaa3ff',
+                    borderRadius: 6,
+                    maxBarThickness: 40
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1,      
+                            callback: function(value) { return Number(value); }, // remove decimals
+                            font: {
+                                weight: 'bold' 
+                            }
+                        }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            font: {
+                                weight: 'bold' 
+                            }
+                        }
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    });
+    }
+    // Initial load
+    loadChart($('#filterSelect').val());
+
+    // Reload chart on filter change
+    $('#filterSelect').change(function() {
+    loadChart($(this).val());
+    });
+</script>
+
 
 @if(\Route::getFacadeRoot()->current()->uri() == 'assign-asset')
     <script src="{{ URL::asset('assets/js/pages/forms-widgets.js') }}"></script>
@@ -776,6 +840,7 @@ h
 
     gtag('config', 'UA-108812473-2');
 </script>
+
 
 
 <script src="{{ URL::asset('assets/js/pages/allcp_forms-elements.js') }}"></script>

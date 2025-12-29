@@ -114,6 +114,9 @@
                                                     <li>
                                                         <a href="/delete-emp/{{$emp->id}}">Delete</a>
                                                     </li>
+                                                    <li>
+                                                        <a href="/emp-data/{{$emp->id}}">View</a>
+                                                    </li>
                                                 </ul>
                                             </div>
                                         </td>

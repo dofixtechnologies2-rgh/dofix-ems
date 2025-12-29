@@ -11,6 +11,10 @@
     use Illuminate\Contracts\Mail\Mailer;
     use App\Http\Requests;
     use Illuminate\Support\Facades\Hash;
+    use App\Models\Employee;
+    use App\Models\Client;
+    use App\Models\Team;
+    use Illuminate\Support\Facades\DB;
 
     class AuthController extends Controller
     {
@@ -53,13 +57,98 @@
             return redirect()->to('/');
         }
 
-        public function dashboard()
-        {
-            $events   = $this->convertToArray(Event::where('date', '>', Carbon::now())->orderBy('date', 'desc')->take(3)->get());
-            $meetings = $this->convertToArray(Meeting::where('date', '>', Carbon::now())->orderBy('date', 'desc')->take(3)->get());
+ public function dashboard(Request $request)
+{
+    $employeesCount = Employee::count();
+    $clientsCount   = Client::count();
+    $teamsCount     = Team::count();
 
-            return view('hrms.dashboard', compact('events', 'meetings'));
-        }
+    $employees = Employee::orderBy('date_of_joining', 'desc')
+            ->take(10)
+            ->get();
+
+    $filter = $request->get('filter', 'month');
+
+    if ($filter === 'day') {
+        $data = DB::table('employees')
+            ->select(DB::raw('DATE(created_at) as label'), DB::raw('COUNT(*) as total'))
+            ->groupBy('label')
+            ->orderBy('label')
+            ->limit(7)
+            ->get();
+    } elseif ($filter === 'year') {
+        $data = DB::table('employees')
+            ->select(DB::raw('YEAR(created_at) as label'), DB::raw('COUNT(*) as total'))
+            ->groupBy('label')
+            ->orderBy('label')
+            ->get();
+    } else { // month
+        $data = DB::table('employees')
+            ->select(DB::raw('MONTHNAME(created_at) as label'), DB::raw('COUNT(*) as total'))
+            ->groupBy(DB::raw('MONTH(created_at)'))
+            ->orderBy(DB::raw('MONTH(created_at)'))
+            ->get();
+    }
+
+    // Convert to collection of arrays
+    $data = collect($data)->map(function($item){
+        return [
+            'label' => (string) $item->label,
+            'total' => (int) $item->total
+        ];
+    });
+
+    // Prepare labels and values for Blade
+    $labels = $data->pluck('label')->toArray();
+    $values = $data->pluck('total')->toArray();
+
+    $events = $this->convertToArray(Event::where('date','>',Carbon::now())->orderBy('date','desc')->take(3)->get());
+    $meetings = $this->convertToArray(Meeting::where('date','>',Carbon::now())->orderBy('date','desc')->take(3)->get());
+
+    return view('hrms.dashboard', compact(
+        'employeesCount','clientsCount','teamsCount','employees', 'events','meetings','filter','labels','values'
+    ));
+}
+
+
+public function getChartData(Request $request)
+{
+    $filter = $request->get('filter', 'month');
+
+    if ($filter === 'day') {
+        $data = DB::table('employees')
+            ->select(DB::raw('DATE(created_at) as label'), DB::raw('COUNT(*) as total'))
+            ->groupBy('label')
+            ->orderBy('label')
+            ->limit(7)
+            ->get();
+    } elseif ($filter === 'year') {
+        $data = DB::table('employees')
+            ->select(DB::raw('YEAR(created_at) as label'), DB::raw('COUNT(*) as total'))
+            ->groupBy('label')
+            ->orderBy('label')
+            ->get();
+    } else { // month
+        $data = DB::table('employees')
+            ->select(DB::raw('MONTHNAME(created_at) as label'), DB::raw('COUNT(*) as total'))
+            ->groupBy(DB::raw('MONTH(created_at)'))
+            ->orderBy(DB::raw('MONTH(created_at)'))
+            ->get();
+    }
+
+    // ✅ Convert stdClass array to Collection, then pluck
+    $labels = collect($data)->pluck('label')->toArray();
+    $values = collect($data)->pluck('total')->toArray();
+
+    return response()->json([
+        'labels' => $labels,
+        'values' => $values,
+    ]);
+}
+
+
+
+
 
         public function welcome()
         {

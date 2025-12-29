@@ -42,6 +42,8 @@ Route::group(['middleware' => ['auth']], function ()
 
     Route::get('welcome', 'AuthController@welcome');
 
+    Route::get('/dashboard/chart-data', 'AuthController@getChartData')->name('dashboard.chart-data');
+
     Route::get('not-found', 'AuthController@notFound');
 
     Route::get('dashboard', 'AuthController@dashboard');
@@ -67,6 +69,8 @@ Route::group(['middleware' => ['auth']], function ()
     Route::post('edit-emp/{id}', ['as' => 'edit-emp', 'uses' => 'EmpController@doEdit']);
 
     Route::get('delete-emp/{id}', ['as' => 'delete-emp', 'uses' => 'EmpController@doDelete']);
+
+    Route::get('emp-data/{id}', ['as' => 'emp-data', 'uses' => 'EmpController@showSingleEmpData']);
 
     //Routes for Bank Account details
 
@@ -337,5 +341,8 @@ Route::group(['middleware' => ['auth']], function ()
 
 
     //Route::get('assign-project', 'ProjectController@assignProject')->name('assign-project');
+
+    // Route::get('dashboard', ['as'   => 'dashboard', 'uses' => 'DashboardController@index']);
+
 
 });

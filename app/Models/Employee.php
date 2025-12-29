@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Employee extends Model
 {
+    public $timestamps = true;
     public function userrole()
     {
         return $this->hasOne('App\Models\UserRole', 'user_id', 'id');

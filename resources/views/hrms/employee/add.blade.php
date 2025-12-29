@@ -343,6 +343,8 @@
                                             @endif
                                         </label>
                                     </div>
+                                    
+
 
                                     <!-- -------------- /section -------------- -->
 
@@ -385,26 +387,72 @@
                                         </label>
                                     </div>
 
+                                    <!-- <div class="section">
+                                        <label for="emp_email">
+                                          <h6 class="mb20 mt40">Employee Email</h6>
+                                        </label>
 
-                                    <div class="section">
+                                         <label for="emp_email" class="field prepend-icon">
+                                            @if(\Route::getFacadeRoot()->current()->uri() == 'edit-emp/{id}')
+                                                <input type="email"
+                                                       name="emp_email"
+                                                       id="emp_email"
+                                                       class="gui-input"
+                                                       value="@if($emps && $emps->employee->email){{ $emps->employee->email }}@endif"
+                                                       required>
+                                                <label for="emp_email" class="field-icon">
+                                                    <i class="fa fa-envelope"></i>
+                                                </label>
+                                            @else
+                                                <input type="email"
+                                                       name="emp_email"
+                                                       id="emp_email"
+                                                       class="gui-input"
+                                                       placeholder="employee email..."
+                                                       required>
+                                                <label for="emp_email" class="field-icon">
+                                                    <i class="fa fa-envelope"></i>
+                                                </label>
+                                            @endif
+                                        </label>
+                                    </div> -->
+
+
+
+                                    <!-- <div class="section">
                                         <label for="input002"><h6 class="mb20 mt40">Employment Status </h6></label>
                                         <div class="option-group field">
                                             <label class="field option mb5">
-                                                @if(\Route::getFacadeRoot()->current()->uri() == 'edit-emp/{id}')
+                                            @if(\Route::getFacadeRoot()->current()->uri() == 'edit-emp/{id}')
                                                 <input type="radio" name="emp_status" id="emp_status" value="1"
                                                        @if(isset($emps))@if($emps->employee->status == '1') checked @endif @endif>
-                                                <span class="radio"></span>Present</label>
+                                                <span class="radio"></span>Active</label>
                                             <label class="field option mb5">
                                                 <input type="radio" name="emp_status" id="emp_status" value="0"
                                                        @if(isset($emps))@if($emps->employee->status == '0') checked @endif @endif>
-                                                <span class="radio"></span>Ex</label>
+                                                <span class="radio"></span>Inactive</label>
                                             @else
                                                 <input type="radio" name="emp_status" id="emp_status" value="1">
-                                                <span class="radio"></span>Present</label>
+                                                <span class="radio"></span>Active</label>
                                                 <label class="field option mb5">
                                                     <input type="radio" name="emp_status" id="emp_status" value="0" checked>
-                                                    <span class="radio"></span>Ex</label>
+                                                    <span class="radio"></span>Inactive</label>
                                             @endif
+                                        </div>
+                                    </div> -->
+
+
+                                    <div class="section">
+                                        <label for="input002"><h6 class="mb20 mt40"> Employment Status  </h6></label>
+                                        <div class="option-group field">
+                                            <label class="field option mb5">
+                                                <input type="radio" name="emp_status" id="emp_status" value="0"
+                                                       @if(isset($emps))@if($emps->employee->status == '0')checked @endif @endif>
+                                                <span class="radio"></span>Inactive</label>
+                                            <label class="field option mb5">
+                                                <input type="radio" value="1" name="emp_status" id="emp_status"
+                                                       @if(isset($emps))@if($emps->employee->status == '1')checked @endif @endif>
+                                                <span class="radio"></span>Active</label>
                                         </div>
                                     </div>
 
@@ -1154,9 +1202,44 @@
         <!-- -------------- Select2 JS -------------- -->
 <script src="/assets/js/plugins/select2/select2.min.js"></script>
 <script src="/assets/js/function.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startCamera = document.getElementById('start-camera');
+    const video = document.getElementById('video');
+    const cameraContainer = document.getElementById('camera-container');
+    const snap = document.getElementById('snap');
+    const canvas = document.getElementById('canvas');
+    const photoData = document.getElementById('photo_data');
 
+    startCamera.addEventListener('click', function() {
+        cameraContainer.style.display = 'block';
 
+        // Use then/catch instead of await to avoid async error
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(function(stream) {
+                    video.srcObject = stream;
+                    video.play();
+                })
+                .catch(function(err) {
+                    alert('Camera not accessible: ' + err);
+                });
+        } else {
+            alert('Camera API not supported in this browser.');
+        }
+    });
+
+    snap.addEventListener('click', function() {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        photoData.value = canvas.toDataURL('image/png');
+        alert('Photo captured! Now submit the form.');
+    });
+});
+</script>
 <!-- -------------- /Scripts -------------- -->
+ 
 
 </body>
 
