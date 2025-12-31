@@ -59,4 +59,4 @@ Once done migrating and seeding you will have default user:
 
     email: email@gmail.com
     password: 123456   
-
+ssh root@103.118.16.66   8ytC2TgFzMAcIgrV
